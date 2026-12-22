@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEQUE CINEMA — THE LOTITO PICTURE HOUSE</title>
+  <!-- Tipografías clásicas Hollywood años 40-50 y Art Deco -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       VARIABLES DE IDENTIDAD VISUAL (VINTAGE HOLLYWOOD 40s-50s / ART DECO)
+       ========================================================================== */
+    :root {
+      --vino: #541D24;
+      --dorado: #B58A43;
+      --marfil: #F1E6D1;
+      --negro: #211D1D;
+      --rojo-clasico: #823B35;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--negro);
+      color: var(--marfil);
+      font-family: 'Playfair Display', Georgia, serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ==========================================================================
+       LIENZO PRINCIPAL Y TEXTURAS DE CINE ANTIGUO
+       ========================================================================== */
+    .cinema-root {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(130, 59, 53, 0.28), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(84, 29, 36, 0.45), transparent 60%),
+        var(--negro);
+    }
+
+    /* Grano de película antigua de 35mm */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.045;
+      background-image: repeating-radial-gradient(
+        circle at 0 0,
+        rgba(241, 230, 209, 0.65) 0,
+        rgba(241, 230, 209, 0.65) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Viñeta oscura cinematográfica */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 39;
+      box-shadow: inset 0 0 130px rgba(0, 0, 0, 0.8);
+    }
+
+    /* ==========================================================================
+       BARRA SUPERIOR DE NAVEGACIÓN Y CONTROLES DE PROYECTOR
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(33, 29, 29, 0.94);
+      border-bottom: 1px solid rgba(181, 138, 67, 0.45);
+      backdrop-filter: blur(8px);
+      flex-wrap: wrap;
+    }
+
+    .brand-mini {
+      background: none;
+      border: none;
+      color: var(--dorado);
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      font-size: 0.92rem;
+      cursor: pointer;
+      padding: 6px 4px;
+      transition: color 0.2s ease;
+    }
+
+    .brand-mini:hover {
+      color: var(--marfil);
+    }
+
+    .scene-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .scene-pill {
+      background: transparent;
+      border: 1px solid rgba(181, 138, 67, 0.35);
+      color: rgba(241, 230, 209, 0.78);
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      padding: 6px 11px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.25s ease;
+    }
+
+    .scene-pill:hover,
+    .scene-pill.active {
+      background: var(--vino);
+      border-color: var(--dorado);
+      color: var(--marfil);
+      box-shadow: 0 0 12px rgba(181, 138, 67, 0.2);
+    }
+
+    .pill-num {
+      color: var(--dorado);
+      font-weight: 700;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .audio-btn {
+      background: rgba(84, 29, 36, 0.7);
+      border: 1px solid rgba(181, 138, 67, 0.6);
+      color: var(--marfil);
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.75rem;
+      padding: 7px 11px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.15s ease;
+    }
+
+    .audio-btn:hover,
+    .audio-btn.on {
+      background: var(--rojo-clasico);
+      border-color: var(--dorado);
+    }
+
+    .audio-btn.icon-only {
+      padding: 7px 9px;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR DE ESCENA Y ORNAMENTOS ART DECO
+       ========================================================================== */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 18px 60px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .scene-card {
+      background: rgba(33, 29, 29, 0.86);
+      border: 1px solid rgba(181, 138, 67, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      padding: 38px 28px;
+      position: relative;
+      border-radius: 4px;
+    }
+
+    .scene-card::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(181, 138, 67, 0.24);
+      pointer-events: none;
+    }
+
+    .scene-fade {
+      animation: fadeUp 0.65s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .eyebrow {
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.24em;
+      color: var(--dorado);
+      margin: 0 0 10px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      margin: 0 0 10px;
+      letter-spacing: 0.08em;
+      color: var(--marfil);
+    }
+
+    .section-lead {
+      text-align: center;
+      max-width: 650px;
+      margin: 0 auto 28px;
+      line-height: 1.7;
+      color: rgba(241, 230, 209, 0.9);
+      font-size: 1.02rem;
+    }
+
+    .deco-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 22px auto;
+      max-width: 340px;
+    }
+
+    .deco-divider .line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--dorado), transparent);
+    }
+
+    /* Botones Art Deco */
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #c79a4f, var(--dorado) 55%, #936e31);
+      color: var(--negro);
+      border: 1px solid #e1be7c;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      font-size: 0.85rem;
+      padding: 13px 26px;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(181, 138, 67, 0.38);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-gold.small {
+      padding: 10px 16px;
+      font-size: 0.76rem;
+    }
+
+    .btn-gold.full {
+      width: 100%;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--marfil);
+      border: 1px solid rgba(181, 138, 67, 0.65);
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      padding: 11px 22px;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(84, 29, 36, 0.55);
+    }
+
+    .btn-outline.small {
+      padding: 9px 14px;
+      font-size: 0.74rem;
+    }
+
+    /* ==========================================================================
+       ESCENA 1: THE GRAND PREMIERE (MARQUESINA)
+       ========================================================================== */
+    .premiere-scene {
+      text-align: center;
+      padding-top: 48px;
+      padding-bottom: 48px;
+    }
+
+    .marquee-frame {
+      max-width: 720px;
+      margin: 18px auto 12px;
+      background: linear-gradient(180deg, #43161c, var(--vino));
+      border: 3px solid var(--dorado);
+      box-shadow: 0 0 38px rgba(181, 138, 67, 0.25);
+      padding: 8px;
+      border-radius: 4px;
+    }
+
+    .marquee-bulbs {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 10px;
+    }
+
+    .bulb {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff2cc;
+      box-shadow: 0 0 10px #f5d27a;
+      animation: bulbPulse 1.4s infinite alternate ease-in-out;
+    }
+
+    @keyframes bulbPulse {
+      0% {
+        opacity: 0.35;
+        transform: scale(0.88);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+    }
+
+    .marquee-inner {
+      border: 1px solid rgba(241, 230, 209, 0.45);
+      padding: 28px 18px;
+      background: rgba(33, 29, 29, 0.44);
+    }
+
+    .marquee-sub {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      color: var(--dorado);
+    }
+
+    .main-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.1rem, 6.5vw, 4.1rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      margin: 10px 0 8px;
+      color: var(--marfil);
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .starring-line {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.22em;
+      font-size: 0.96rem;
+      color: var(--dorado);
+      margin: 0;
+    }
+
+    .starring-line strong {
+      color: var(--marfil);
+    }
+
+    .welcome-message {
+      max-width: 650px;
+      margin: 0 auto;
+      font-style: italic;
+      font-size: 1.08rem;
+      line-height: 1.85;
+      color: var(--marfil);
+    }
+
+    /* ==========================================================================
+       ESCENA 2: THE VIP BOX OFFICE (BOLETO PERFORADO)
+       ========================================================================== */
+    .vip-ticket {
+      max-width: 660px;
+      margin: 26px auto;
+      display: grid;
+      grid-template-columns: 74px 1fr 94px;
+      background: var(--marfil);
+      color: var(--negro);
+      border: 2px solid var(--dorado);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      position: relative;
+      border-radius: 4px;
+      transition: transform 0.75s ease, opacity 0.75s ease;
+    }
+
+    .vip-ticket.opening {
+      transform: scale(1.06) rotate(-2deg);
+      opacity: 0;
+    }
+
+    .ticket-stub-left {
+      background: var(--vino);
+      color: var(--marfil);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-right: 2px dashed var(--dorado);
+      padding: 12px 6px;
+      gap: 10px;
+    }
+
+    .stub-vertical {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.2em;
+      font-size: 0.8rem;
+      color: var(--dorado);
+    }
+
+    .stub-code {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.68rem;
+    }
+
+    .ticket-main {
+      padding: 22px 24px;
+      text-align: center;
+      border-right: 2px dashed var(--dorado);
+      background: radial-gradient(circle, #f8efe0 0%, #eadac0 100%);
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--vino);
+      border-bottom: 1px solid rgba(84, 29, 36, 0.3);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .ticket-name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: 0.18em;
+      margin: 0;
+      color: var(--vino);
+    }
+
+    .ticket-vip {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--dorado);
+      margin: 6px 0 2px;
+      font-size: 0.92rem;
+    }
+
+    .ticket-edition {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      margin: 0 0 12px;
+      color: var(--negro);
+    }
+
+    .ticket-barcode {
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      letter-spacing: 4px;
+      font-size: 0.95rem;
+      color: var(--negro);
+      opacity: 0.72;
+    }
+
+    .ticket-stub-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #e6d5b8;
+      font-family: 'Cinzel', serif;
+      color: var(--vino);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stub-star {
+      color: var(--dorado);
+      font-size: 1.5rem;
+    }
+
+    .stub-seat {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       ESCENA 3: THE GRAND THEATRE (CORTINAS Y PROYECTOR)
+       ========================================================================== */
+    .theatre-screen-wrapper {
+      position: relative;
+      min-height: 360px;
+      background: #141111;
+      border: 3px solid var(--dorado);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 16px;
+      border-radius: 4px;
+    }
+
+    .valance {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 26px;
+      background: linear-gradient(180deg, #3b1217, var(--vino));
+      border-bottom: 2px solid var(--dorado);
+      z-index: 6;
+    }
+
+    .curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 52%;
+      z-index: 5;
+      background: repeating-linear-gradient(
+        90deg,
+        #42141a 0px,
+        #6a232b 20px,
+        #3b1217 40px
+      );
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.72);
+    }
+
+    .curtain-left {
+      left: 0;
+      transform: translateX(0);
+    }
+
+    .curtain-left.open {
+      transform: translateX(-92%);
+    }
+
+    .curtain-right {
+      right: 0;
+      transform: translateX(0);
+    }
+
+    .curtain-right.open {
+      transform: translateX(92%);
+    }
+
+    .projector-beam {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 82%;
+      height: 100%;
+      background: radial-gradient(
+        ellipse at 50% 0%,
+        rgba(241, 230, 209, 0.24),
+        rgba(181, 138, 67, 0.09) 45%,
+        transparent 75%
+      );
+      pointer-events: none;
+      z-index: 2;
+      animation: flicker 3.2s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.76; }
+      75% { opacity: 1; }
+    }
+
+    .dust-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .dust-mote {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(241, 230, 209, 0.78);
+      box-shadow: 0 0 4px rgba(241, 230, 209, 0.6);
+      animation: floatDust linear infinite;
+    }
+
+    @keyframes floatDust {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      30% { opacity: 0.85; }
+      70% { opacity: 0.55; }
+      100% { transform: translateY(-34px) translateX(12px); opacity: 0; }
+    }
+
+    .theatre-screen-content {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      max-width: 520px;
+      padding: 40px 28px;
+    }
+
+    .screen-badge {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      color: var(--dorado);
+    }
+
+    .screen-headline {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      margin: 12px 0;
+      color: var(--marfil);
+    }
+
+    .screen-copy {
+      line-height: 1.75;
+      color: rgba(241, 230, 209, 0.92);
+    }
+
+    .theatre-inline-audio {
+      margin-top: 20px;
+    }
+
+    /* ==========================================================================
+       ESCENA 4: NOW SHOWING (CARTELERA Y DETALLE DE PELÍCULA)
+       ========================================================================== */
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .movie-card {
+      background: #1c1818;
+      border: 1px solid rgba(181, 138, 67, 0.45);
+      display: flex;
+      flex-direction: column;
+      border-radius: 4px;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--dorado);
+    }
+
+    .poster-frame {
+      position: relative;
+      border-bottom: 1px solid rgba(181, 138, 67, 0.4);
+      overflow: hidden;
+    }
+
+    .poster-svg {
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+
+    .movie-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(33, 29, 29, 0.9);
+      border: 1px solid var(--dorado);
+      color: var(--dorado);
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.66rem;
+      padding: 3px 7px;
+      letter-spacing: 0.1em;
+    }
+
+    .movie-info {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .movie-meta {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--dorado);
+    }
+
+    .movie-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      margin: 8px 0;
+      line-height: 1.35;
+      color: var(--marfil);
+    }
+
+    .movie-tagline {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: rgba(241, 230, 209, 0.82);
+      margin: 0 0 16px;
+      flex: 1;
+    }
+
+    .back-btn {
+      margin-bottom: 20px;
+    }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .detail-poster {
+      border: 2px solid var(--dorado);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .detail-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+      margin: 8px 0;
+      color: var(--marfil);
+    }
+
+    .detail-subtitle {
+      font-family: 'Cinzel', serif;
+      color: var(--dorado);
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      margin: 0 0 8px;
+    }
+
+    .detail-text {
+      line-height: 1.8;
+      color: rgba(241, 230, 209, 0.92);
+    }
+
+    .dedication-box {
+      margin-top: 22px;
+      background: rgba(84, 29, 36, 0.48);
+      border-left: 3px solid var(--dorado);
+      padding: 16px 20px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .dedication-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      color: var(--dorado);
+    }
+
+    .dedication-box p {
+      margin: 8px 0 0;
+      line-height: 1.75;
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       ESCENA 5: THE GOLDEN AWARDS (CERTIFICADOS Y TROFEOS)
+       ========================================================================== */
+    .awards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .award-certificate {
+      background: linear-gradient(160deg, #2b1d1e, #1d1919);
+      border: 1px solid var(--dorado);
+      padding: 24px 20px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 4px;
+    }
+
+    .cert-corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--dorado);
+      border-style: solid;
+    }
+
+    .cert-corner.tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+    .cert-corner.tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; }
+    .cert-corner.bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; }
+    .cert-corner.br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+
+    .award-icon {
+      margin-bottom: 10px;
+    }
+
+    .award-sub {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--dorado);
+    }
+
+    .award-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      margin: 6px 0 12px;
+      color: var(--marfil);
+    }
+
+    .award-reason {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: rgba(241, 230, 209, 0.9);
+      margin: 0 0 16px;
+      flex: 1;
+    }
+
+    .award-winner {
+      font-family: 'Cinzel', serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.18em;
+      color: var(--dorado);
+      border-top: 1px solid rgba(181, 138, 67, 0.35);
+      padding-top: 10px;
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       ESCENA 6: THE FINAL CREDITS (DESPLAZAMIENTO VERTICAL)
+       ========================================================================== */
+    .credits-viewport {
+      height: 440px;
+      overflow: hidden;
+      position: relative;
+      background: #141111;
+      border: 2px solid var(--dorado);
+      padding: 0 24px;
+      border-radius: 4px;
+    }
+
+    .credits-viewport::before,
+    .credits-viewport::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 60px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .credits-viewport::before {
+      top: 0;
+      background: linear-gradient(180deg, #141111, transparent);
+    }
+
+    .credits-viewport::after {
+      bottom: 0;
+      background: linear-gradient(0deg, #141111, transparent);
+    }
+
+    .credits-roll {
+      text-align: center;
+      padding: 40px 0 80px;
+      animation: rollCredits 38s linear infinite;
+    }
+
+    .credits-roll.paused {
+      animation-play-state: paused;
+    }
+
+    @keyframes rollCredits {
+      0% {
+        transform: translateY(34%);
+      }
+      100% {
+        transform: translateY(-78%);
+      }
+    }
+
+    .credits-brand {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.22em;
+      font-size: 0.85rem;
+      color: var(--dorado);
+      margin: 0;
+    }
+
+    .credits-presents {
+      font-style: italic;
+      margin: 6px 0;
+      color: rgba(241, 230, 209, 0.78);
+    }
+
+    .credits-main {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+      margin: 6px 0 28px;
+      letter-spacing: 0.14em;
+    }
+
+    .credits-table {
+      max-width: 560px;
+      margin: 0 auto 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .credit-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: baseline;
+    }
+
+    .credit-role {
+      text-align: right;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--dorado);
+    }
+
+    .credit-name {
+      text-align: left;
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      color: var(--marfil);
+    }
+
+    .final-dedication {
+      max-width: 600px;
+      margin: 24px auto;
+      line-height: 1.85;
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    .final-sign {
+      font-family: 'Cinzel', serif;
+      color: var(--dorado);
+      letter-spacing: 0.16em;
+      margin-top: 24px;
+      font-size: 0.95rem;
+    }
+
+    .final-motto {
+      font-size: 0.92rem;
+      color: rgba(241, 230, 209, 0.8);
+      margin-top: 10px;
+    }
+
+    .cinema-footer {
+      text-align: center;
+      padding: 18px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: rgba(181, 138, 67, 0.78);
+      border-top: 1px solid rgba(181, 138, 67, 0.25);
+    }
+
+    /* ==========================================================================
+       DISEÑO ADAPTATIVO (MÓVIL, TABLET, ESCRITORIO Y REDUCCIÓN DE MOVIMIENTO)
+       ========================================================================== */
+    @media (max-width: 760px) {
+      .detail-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-poster {
+        max-width: 260px;
+        margin: 0 auto;
+      }
+
+      .vip-ticket {
+        grid-template-columns: 1fr;
+      }
+
+      .ticket-stub-left,
+      .ticket-main {
+        border-right: none;
+        border-bottom: 2px dashed var(--dorado);
+      }
+
+      .stub-vertical {
+        writing-mode: horizontal-tb;
+        transform: none;
+      }
+
+      .credit-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+
+      .credit-role,
+      .credit-name {
+        text-align: center;
+      }
+
+      .pill-text {
+        display: none;
+      }
+
+      .scene-card {
+        padding: 28px 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb,
+      .projector-beam,
+      .dust-mote,
+      .credits-roll,
+      .scene-fade {
+        animation: none !important;
+      }
+
+      .curtain,
+      .vip-ticket {
+        transition: none !important;
+      }
+
+      .credits-roll {
+        transform: translateY(0) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cinema-root">
+    <!-- Capas atmosféricas de película antigua -->
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Barra superior de navegación y controles de proyector -->
+    <header class="top-bar">
+      <button type="button" class="brand-mini" id="brandHomeBtn" aria-label="Volver a The Grand Premiere">
+        ★ PEQUE CINEMA
+      </button>
+
+      <nav class="scene-nav" id="sceneNav" aria-label="Escenas de la función"></nav>
+
+      <div class="audio-controls" role="group" aria-label="Controles de sonido del proyector">
+        <button type="button" class="audio-btn" id="toggleAudioBtn" title="Activar o pausar proyector">
+          ▶ Proyector
+        </button>
+        <button type="button" class="audio-btn icon-only" id="muteAudioBtn" aria-label="Silenciar" title="Silenciar">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenedor dinámico de cada escena -->
+    <main class="stage" id="stageContainer"></main>
+
+    <footer class="cinema-footer">
+      <span>PEQUE CINEMA • THE LOTITO PICTURE HOUSE • 2026</span>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       DATOS DE LA CARTELERA, PREMIOS Y CRÉDITOS (DEDICADOS A LOTITO / PEQUE)
+       ========================================================================== */
+    const MOVIES = [
+      {
+        id: 'estrellas',
+        number: '01',
+        title: 'LA CHICA QUE COLECCIONABA ESTRELLAS',
+        genre: 'FANTASY',
+        duration: '1h 48m',
+        year: '1948',
+        tagline: 'En un mundo lleno de prisa, ella siempre encuentra magia en lo pequeño.',
+        synopsis:
+          'En una ciudad donde casi nadie mira hacia arriba, una chica con ojitos curiosos descubre que las cosas más bonitas no hacen ruido: una flor que aparece de repente, un libro que atrapa por horas o un detalle hecho con cariño. Esta historia sigue la manera tan delicada y especial en que su sensibilidad transforma lo cotidiano en algo digno de recordar.',
+        dedication:
+          'Para ti, peque: porque tienes una forma muy bonita de notar los detalles que otros pasan por alto. Siempre me da muchísimo gusto ver esa chispita en tus ojitos cuando algo sencillo te emociona o te saca una sonrisa.',
+        posterType: 'stars',
+      },
+      {
+        id: 'risa',
+        number: '02',
+        title: 'UNA RISA FUERA DE GUION',
+        genre: 'COMEDY',
+        duration: '1h 32m',
+        year: '1951',
+        tagline: 'La mejor escena de la película nunca estuvo escrita en el libreto.',
+        synopsis:
+          'Un estudio de Hollywood intenta filmar la escena más seria de la temporada, pero todo se descontrola cada vez que la protagonista suelta una ocurrencia inesperada seguida de esa risa tan particular, espontánea y ligeramente descolocada que termina contagiando a todo el set. Al final, el director se da cuenta de que el verdadero éxito era dejar la cámara encendida.',
+        dedication:
+          'Jajaja, no podía faltar tu risa aquí, ojitos. Es de esas cosas imposibles de imitar y demasiado fáciles de extrañar cuando no la escucho. Gracias por esas ocurrencias que siempre cambian el ambiente en un segundo.',
+        posterType: 'laugh',
+      },
+      {
+        id: 'misterio',
+        number: '03',
+        title: 'EL MISTERIO DE PEQUE',
+        genre: 'MYSTERY',
+        duration: '1h 54m',
+        year: '1946',
+        tagline: 'Curiosa, observadora y siempre un paso delante de la pista final.',
+        synopsis:
+          'Entre estanterías llenas de libros antiguos, notas escondidas y un pequeño perrito blanco sobre una casita roja que parece saberlo todo, una joven investigadora se propone descifrar los secretos mejor guardados de la ciudad. Con una mente brillante y una curiosidad incansable, demuestra que entender las historias requiere tanto cabeza como corazón.',
+        dedication:
+          'Porque me encanta escucharte hablar de lo que lees, de lo que descubres y de cómo le das vueltas a cada idea. Tienes una personalidad única que dan ganas de seguir conociendo poco a poco, capítulo por capítulo.',
+        posterType: 'mystery',
+      },
+      {
+        id: 'corazon',
+        number: '04',
+        title: 'EL CORAZÓN DE ORO',
+        genre: 'DRAMA',
+        duration: '2h 06m',
+        year: '1953',
+        tagline: 'Su verdadera fortaleza vive en la forma tan sincera en que cuida a los suyos.',
+        synopsis:
+          'En los momentos más silenciosos de la vida, cuando todos buscan respuestas rápidas, aparece la historia de alguien que combina ternura, firmeza y una lealtad poco común. Un retrato clásico sobre la sensibilidad que no se rinde, la empatía genuina y el valor de estar presente para las personas que uno quiere de verdad.',
+        dedication:
+          'A veces uno no dice suficiente lo valioso que es cruzarse con alguien de corazón tan noble. Admiro mucho tu fortaleza, lo detallista que eres y la forma tan bonita en que te preocupas por quienes quieres, peque.',
+        posterType: 'heart',
+      },
+    ];
+
+    const AWARDS = [
+      {
+        id: 'leading',
+        category: 'BEST LEADING LADY',
+        subtitle: 'Protagonista Absoluta',
+        reason:
+          'Por ser tú sin intentar parecerte a nadie más. Desde la forma en que te expresas hasta tu manera de ver las cosas, te robas la escena sin siquiera darte cuenta.',
+        icon: 'statue',
+      },
+      {
+        id: 'smile',
+        category: 'MOST BEAUTIFUL SMILE',
+        subtitle: 'Mejor Sonrisa en Pantalla',
+        reason:
+          'Especialmente esa sonrisa que aparece cuando te llega un detallito inesperado o algo hecho con cariño. De verdad, verla ya hace que valga totalmente la pena prepararte sorpresas.',
+        icon: 'star',
+      },
+      {
+        id: 'heart',
+        category: 'GOLDEN HEART AWARD',
+        subtitle: 'Corazón de Oro',
+        reason:
+          'Por tu ternura, tu sensibilidad y esa manera tan sincera de preocuparte por las personas que quieres. Eres de esas personas que hacen el mundo un poco más amable.',
+        icon: 'heart',
+      },
+      {
+        id: 'style',
+        category: 'BEST SENSE OF STYLE',
+        subtitle: 'Mejor Dirección de Arte y Estilo',
+        reason:
+          'Por tu forma tan tuya de vestir, tus gustos y ese ojo que tienes para combinar lo clásico, lo lindo y los pequeños detalles (incluyendo el toque Snoopy y las flores, obvio).',
+        icon: 'crown',
+      },
+      {
+        id: 'laugh',
+        category: 'MOST UNFORGETTABLE LAUGH',
+        subtitle: 'La Risa Más Inolvidable',
+        reason:
+          'Por esa risa tan particular y descolocada, jajaja. Es literalmente mi efecto de sonido favorito en toda la cartelera de este pequeño cine.',
+        icon: 'film',
+      },
+    ];
+
+    const CREDITS_LIST = [
+      { role: 'STARRING', name: 'LOTITO (PEQUE / OJITOS)' },
+      { role: 'DIRECTED BY', name: 'LA CURIOSIDAD & EL CARIÑO' },
+      { role: 'WRITTEN BY', name: 'PEQUEÑOS DETALLES INSPIRADOS EN TI' },
+      { role: 'COSTUME & STYLE', name: 'EL INCONFUNDIBLE ESTILO DE LOTITO' },
+      { role: 'LITERARY ADVISOR', name: 'SUS LIBROS FAVORITOS' },
+      { role: 'SPECIAL MASCOT CAMEO', name: 'SNOOPY' },
+      { role: 'FLORAL ARRANGEMENTS', name: 'FLORES & COSITAS LINDAS' },
+      { role: 'SOUNDTRACK', name: 'UNA RISA FUERA DE GUION' },
+      { role: 'CINEMATOGRAPHY', name: 'ESOS OJITOS Y SUS EXPRESIONES' },
+      { role: 'PRODUCED BY', name: 'THE LOTITO PICTURE HOUSE • 2026' },
+    ];
+
+    const SCENES = [
+      { id: 1, label: 'Premiere' },
+      { id: 2, label: 'Taquilla' },
+      { id: 3, label: 'Sala' },
+      { id: 4, label: 'Cartelera' },
+      { id: 5, label: 'Premios' },
+      { id: 6, label: 'Créditos' },
+    ];
+
+    /* ==========================================================================
+       ESTADO GLOBAL DE LA APLICACIÓN
+       ========================================================================== */
+    const state = {
+      scene: 1,
+      selectedMovie: null,
+      creditsPaused: false,
+      audioEnabled: false,
+      isMuted: false,
+    };
+
+    /* ==========================================================================
+       MOTOR DE AUDIO DEL PROYECTOR ANTIGUO DE 35MM (WEB AUDIO API)
+       ========================================================================== */
+    let audioCtx = null;
+    let masterGain = null;
+    let projectorTimer = null;
+
+    function updateAudioUI() {
+      const toggleBtn = document.getElementById('toggleAudioBtn');
+      const muteBtn = document.getElementById('muteAudioBtn');
+      const inlineAudioBtn = document.getElementById('theatreInlineAudioBtn');
+
+      if (toggleBtn) {
+        toggleBtn.textContent = state.audioEnabled ? '❚❚ Proyector' : '▶ Proyector';
+        toggleBtn.classList.toggle('on', state.audioEnabled);
+      }
+      if (muteBtn) {
+        muteBtn.textContent = state.isMuted ? '🔇' : '🔊';
+        muteBtn.setAttribute('aria-label', state.isMuted ? 'Activar sonido' : 'Silenciar');
+        muteBtn.title = state.isMuted ? 'Quitar silencio' : 'Silenciar';
+      }
+      if (inlineAudioBtn) {
+        inlineAudioBtn.textContent = state.audioEnabled
+          ? '❚❚ Pausar sonido de proyector'
+          : '▶ Activar sonido de proyector';
+      }
+    }
+
+    function startProjectorSound() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = state.isMuted ? 0 : 0.14;
+        masterGain.connect(audioCtx.destination);
+
+        // Sutil ruido cálido de cinta de celuloide
+        const bufferSize = audioCtx.sampleRate * 2;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * 0.18;
+        }
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const bandpass = audioCtx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.value = 1200;
+        bandpass.Q.value = 1.2;
+
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.value = 0.08;
+
+        whiteNoise.connect(bandpass);
+        bandpass.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        whiteNoise.start();
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (masterGain) {
+        masterGain.gain.setTargetAtTime(state.isMuted ? 0 : 0.14, audioCtx.currentTime, 0.08);
+      }
+
+      if (projectorTimer) clearInterval(projectorTimer);
+
+      // Clic-clac mecánico clásico de obturador de proyector
+      projectorTimer = setInterval(() => {
+        if (!audioCtx || !masterGain || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const clickGain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140 + Math.random() * 35, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.025);
+        clickGain.gain.setValueAtTime(0.18, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        osc.connect(clickGain);
+        clickGain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }, 82);
+
+      state.audioEnabled = true;
+      updateAudioUI();
+    }
+
+    function stopProjectorSound() {
+      if (projectorTimer) {
+        clearInterval(projectorTimer);
+        projectorTimer = null;
+      }
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+      }
+      state.audioEnabled = false;
+      updateAudioUI();
+    }
+
+    function togglePlayAudio() {
+      if (state.audioEnabled) {
+        stopProjectorSound();
+      } else {
+        startProjectorSound();
+      }
+    }
+
+    function toggleMuteAudio() {
+      state.isMuted = !state.isMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(state.isMuted ? 0 : 0.14, audioCtx.currentTime, 0.05);
+      }
+      updateAudioUI();
+    }
+
+    /* ==========================================================================
+       GENERADORES DE SVG ART DECO (MARQUESINA, PÓSTERS Y TROFEOS)
+       ========================================================================== */
+    function renderMarqueeLights(count = 16) {
+      let bulbs = '';
+      for (let i = 0; i < count; i++) {
+        const delay = ((i % 4) * 0.28).toFixed(2);
+        bulbs += `<span class="bulb" style="animation-delay: ${delay}s;"></span>`;
+      }
+      return `<div class="marquee-bulbs" aria-hidden="true">${bulbs}</div>`;
+    }
+
+    function renderDecoDivider() {
+      return `
+        <div class="deco-divider" aria-hidden="true">
+          <span class="line"></span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="#B58A43" />
+          </svg>
+          <span class="line"></span>
+        </div>
+      `;
+    }
+
+    function renderMoviePosterSVG(type) {
+      if (type === 'stars') {
+        return `
+          <svg viewBox="0 0 240 320" class="poster-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="bgStars" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#211D1D" />
+                <stop offset="65%" stop-color="#3B1820" />
+                <stop offset="100%" stop-color="#541D24" />
+              </linearGradient>
+            </defs>
+            <rect width="240" height="320" fill="url(#bgStars)" />
+            <rect x="10" y="10" width="220" height="300" fill="none" stroke="#B58A43" stroke-width="1.5" />
+            <rect x="15" y="15" width="210" height="290" fill="none" stroke="#B58A43" stroke-width="0.6" stroke-dasharray="4 3" />
+            <circle cx="120" cy="128" r="62" fill="none" stroke="#B58A43" stroke-width="0.8" opacity="0.45" />
+            <path d="M120 45 L126 68 L149 74 L126 80 L120 103 L114 80 L91 74 L114 68 Z" fill="#F1E6D1" />
+            <circle cx="65" cy="95" r="2.2" fill="#B58A43" />
+            <circle cx="182" cy="88" r="2.8" fill="#F1E6D1" />
+            <circle cx="52" cy="155" r="1.8" fill="#F1E6D1" />
+            <circle cx="192" cy="150" r="2" fill="#B58A43" />
+            <circle cx="88" cy="195" r="1.5" fill="#B58A43" />
+            <circle cx="164" cy="188" r="2.2" fill="#F1E6D1" />
+            <path d="M72 225 Q120 175 168 225" fill="none" stroke="#B58A43" stroke-width="1.5" />
+            <path d="M90 230 C95 205, 145 205, 150 230" fill="#B58A43" opacity="0.25" />
+            <path d="M120 155 C115 170, 125 180, 120 205" stroke="#B58A43" stroke-width="1" fill="none" opacity="0.6" />
+            <path d="M120 120 L123 130 L133 133 L123 136 L120 146 L117 136 L107 133 L117 130 Z" fill="#B58A43" />
+            <text x="120" y="275" text-anchor="middle" fill="#B58A43" font-size="9" letter-spacing="4" font-family="Cinzel, serif">
+              1948 • CLASSIC
+            </text>
+          </svg>
+        `;
+      }
+
+      if (type === 'laugh') {
+        let rays = '';
+        for (let idx = 0; idx < 12; idx++) {
+          const angle = (idx * 30 * Math.PI) / 180;
+          const x2 = (120 + Math.cos(angle) * 90).toFixed(1);
+          const y2 = (140 + Math.sin(angle) * 90).toFixed(1);
+          rays += `<line x1="120" y1="140" x2="${x2}" y2="${y2}" stroke="#B58A43" stroke-width="0.6" opacity="0.35" />`;
+        }
+        return `
+          <svg viewBox="0 0 240 320" class="poster-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="bgLaugh" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#823B35" />
+                <stop offset="100%" stop-color="#3B151A" />
+              </linearGradient>
+            </defs>
+            <rect width="240" height="320" fill="url(#bgLaugh)" />
+            <rect x="10" y="10" width="220" height="300" fill="none" stroke="#F1E6D1" stroke-width="1.5" opacity="0.7" />
+            <circle cx="120" cy="140" r="76" fill="none" stroke="#B58A43" stroke-width="1" stroke-dasharray="6 4" />
+            ${rays}
+            <g transform="translate(65, 92)">
+              <rect x="0" y="24" width="110" height="72" rx="4" fill="#211D1D" stroke="#B58A43" stroke-width="2" />
+              <g transform="rotate(-12 0 24)">
+                <rect x="0" y="6" width="110" height="18" fill="#F1E6D1" stroke="#211D1D" stroke-width="1.5" />
+                <path d="M10 6 L24 24 M36 6 L50 24 M62 6 L76 24 M88 6 L102 24" stroke="#541D24" stroke-width="5" />
+              </g>
+              <text x="55" y="58" text-anchor="middle" fill="#F1E6D1" font-size="11" letter-spacing="2" font-family="Courier Prime, monospace">
+                TAKE 01
+              </text>
+              <text x="55" y="78" text-anchor="middle" fill="#B58A43" font-size="10" letter-spacing="1.5" font-family="Cinzel, serif">
+                JAJAJA!
+              </text>
+            </g>
+            <text x="120" y="275" text-anchor="middle" fill="#F1E6D1" font-size="9" letter-spacing="4" font-family="Cinzel, serif">
+              1951 • COMEDY
+            </text>
+          </svg>
+        `;
+      }
+
+      if (type === 'mystery') {
+        return `
+          <svg viewBox="0 0 240 320" class="poster-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="bgMyst" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1A1717" />
+                <stop offset="100%" stop-color="#2F2422" />
+              </linearGradient>
+            </defs>
+            <rect width="240" height="320" fill="url(#bgMyst)" />
+            <rect x="10" y="10" width="220" height="300" fill="none" stroke="#B58A43" stroke-width="1.5" />
+            <polygon points="120,38 35,250 205,250" fill="#B58A43" opacity="0.09" />
+            <circle cx="110" cy="135" r="46" fill="none" stroke="#B58A43" stroke-width="4" />
+            <circle cx="110" cy="135" r="39" fill="none" stroke="#F1E6D1" stroke-width="0.8" opacity="0.7" />
+            <line x1="143" y1="168" x2="180" y2="210" stroke="#B58A43" stroke-width="7" stroke-linecap="round" />
+            <path d="M84 142 Q97 132 110 142 Q123 132 136 142 L136 154 Q123 144 110 154 Q97 144 84 154 Z" fill="#F1E6D1" opacity="0.85" />
+            <path d="M110 108 L113 116 L121 119 L113 122 L110 130 L107 122 L99 119 L107 116 Z" fill="#B58A43" />
+            <text x="120" y="275" text-anchor="middle" fill="#B58A43" font-size="9" letter-spacing="4" font-family="Cinzel, serif">
+              1946 • NOIR MYSTERY
+            </text>
+          </svg>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 240 320" class="poster-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="bgHeart" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#541D24" />
+              <stop offset="100%" stop-color="#211D1D" />
+            </linearGradient>
+          </defs>
+          <rect width="240" height="320" fill="url(#bgHeart)" />
+          <rect x="10" y="10" width="220" height="300" fill="none" stroke="#B58A43" stroke-width="1.5" />
+          <rect x="18" y="18" width="204" height="284" fill="none" stroke="#F1E6D1" stroke-width="0.6" opacity="0.5" />
+          <circle cx="120" cy="142" r="70" fill="none" stroke="#B58A43" stroke-width="1" opacity="0.5" />
+          <circle cx="120" cy="142" r="56" fill="none" stroke="#B58A43" stroke-width="0.6" opacity="0.35" />
+          <path
+            d="M120 198 C120 198 62 160 62 122 C62 100 80 86 98 86 C109 86 116 93 120 100 C124 93 131 86 142 86 C160 86 178 100 178 122 C178 160 120 198 120 198 Z"
+            fill="#B58A43"
+            stroke="#F1E6D1"
+            stroke-width="1.5"
+          />
+          <path
+            d="M120 182 C120 182 78 153 78 124 C78 110 88 101 100 101 C109 101 116 107 120 113 C124 107 131 101 140 101 C152 101 162 110 162 124 C162 153 120 182 120 182 Z"
+            fill="none"
+            stroke="#541D24"
+            stroke-width="1.5"
+          />
+          <text x="120" y="275" text-anchor="middle" fill="#F1E6D1" font-size="9" letter-spacing="4" font-family="Cinzel, serif">
+            1953 • DRAMA
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderAwardIconSVG(icon) {
+      let inner = '';
+      if (icon === 'statue') {
+        inner = `
+          <circle cx="32" cy="14" r="6" fill="#B58A43" />
+          <path d="M24 24 H40 L37 46 H27 Z" fill="#B58A43" />
+          <rect x="20" y="48" width="24" height="6" rx="1" fill="#F1E6D1" />
+          <rect x="16" y="54" width="32" height="4" rx="1" fill="#B58A43" />
+        `;
+      } else if (icon === 'star') {
+        inner = `
+          <path d="M32 6 L39.5 23 L58 25 L44 37.5 L48 56 L32 46.5 L16 56 L20 37.5 L6 25 L24.5 23 Z" fill="#B58A43" stroke="#F1E6D1" stroke-width="1.5" />
+        `;
+      } else if (icon === 'heart') {
+        inner = `
+          <path d="M32 54 C32 54 10 38 10 23 C10 14 17 8 24 8 C28 8 31 11 32 14 C33 11 36 8 40 8 C47 8 54 14 54 23 C54 38 32 54 32 54 Z" fill="#B58A43" stroke="#F1E6D1" stroke-width="1.5" />
+        `;
+      } else if (icon === 'crown') {
+        inner = `
+          <path d="M10 44 L14 18 L26 30 L32 14 L38 30 L50 18 L54 44 Z" fill="#B58A43" stroke="#F1E6D1" stroke-width="1.5" />
+          <rect x="10" y="46" width="44" height="6" rx="2" fill="#F1E6D1" />
+        `;
+      } else if (icon === 'film') {
+        inner = `
+          <circle cx="32" cy="32" r="22" stroke="#B58A43" stroke-width="4" fill="#211D1D" />
+          <circle cx="32" cy="32" r="6" fill="#F1E6D1" />
+          <circle cx="32" cy="18" r="4" fill="#B58A43" />
+          <circle cx="32" cy="46" r="4" fill="#B58A43" />
+          <circle cx="18" cy="32" r="4" fill="#B58A43" />
+          <circle cx="46" cy="32" r="4" fill="#B58A43" />
+        `;
+      }
+      return `<svg width="46" height="46" viewBox="0 0 64 64" fill="none" class="award-icon" aria-hidden="true">${inner}</svg>`;
+    }
+
+    /* ==========================================================================
+       NAVEGACIÓN Y RENDERIZADO DE ESCENAS
+       ========================================================================== */
+    function renderTopNav() {
+      const navEl = document.getElementById('sceneNav');
+      if (!navEl) return;
+      navEl.innerHTML = SCENES.map(
+        (item) => `
+          <button type="button" class="scene-pill ${state.scene === item.id ? 'active' : ''}" data-scene="${item.id}">
+            <span class="pill-num">${item.id}</span>
+            <span class="pill-text">${item.label}</span>
+          </button>
+        `
+      ).join('');
+
+      navEl.querySelectorAll('.scene-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          goToScene(Number(btn.getAttribute('data-scene')));
+        });
+      });
+    }
+
+    function goToScene(targetScene) {
+      state.selectedMovie = null;
+      state.scene = targetScene;
+      state.creditsPaused = false;
+      renderTopNav();
+      renderScene();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderScene() {
+      const stage = document.getElementById('stageContainer');
+      if (!stage) return;
+
+      /* ---------------- ESCENA 1: THE GRAND PREMIERE ---------------- */
+      if (state.scene === 1) {
+        stage.innerHTML = `
+          <section class="scene-card scene-fade premiere-scene">
+            <p class="eyebrow">THE LOTITO PICTURE HOUSE</p>
+
+            <div class="marquee-frame">
+              ${renderMarqueeLights(16)}
+              <div class="marquee-inner">
+                <span class="marquee-sub">★ GRAND PREMIERE ★</span>
+                <h1 class="main-title">PEQUE CINEMA</h1>
+                <p class="starring-line">STARRING: <strong>LOTITO</strong></p>
+              </div>
+              ${renderMarqueeLights(16)}
+            </div>
+
+            ${renderDecoDivider()}
+
+            <p class="welcome-message">
+              Holaaa, peque. Bienvenida a tu cineee. Hoy preparé algo diferente para ti.
+              Así que ponte cómoda, busca tu asiento favorito y disfruta de esta pequeña
+              función. Todas las historias de esta cartelera tienen alguna cosita que me
+              recuerda a ti. 
+            </p>
+
+            <div class="actions-row">
+              <button type="button" class="btn-gold" id="startExperienceBtn">
+                Comenzar la experiencia
+              </button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('startExperienceBtn').addEventListener('click', () => goToScene(2));
+        return;
+      }
+
+      /* ---------------- ESCENA 2: THE VIP BOX OFFICE ---------------- */
+      if (state.scene === 2) {
+        stage.innerHTML = `
+          <section class="scene-card scene-fade box-office-scene">
+            <p class="eyebrow">ESCENA 02 • THE VIP BOX OFFICE</p>
+            <h2 class="section-title">Taquilla Oficial</h2>
+            <p class="section-lead">
+              Tu boleto ya está listo en ventanilla. Tómalo para entrar a la sala principal.
+            </p>
+
+            <div class="vip-ticket" id="vipTicketCard">
+              <div class="ticket-stub-left">
+                <span class="stub-vertical">ADMIT ONE</span>
+                <span class="stub-code">NO. 2026-♡</span>
+              </div>
+
+              <div class="ticket-main">
+                <div class="ticket-top">
+                  <span>THE LOTITO PICTURE HOUSE</span>
+                  <span>YEAR 2026</span>
+                </div>
+                <h3 class="ticket-name">LOTITO</h3>
+                <p class="ticket-vip">VIP GUEST</p>
+                <p class="ticket-edition">SPECIAL HOLLYWOOD EDITION</p>
+                <div class="ticket-barcode" aria-hidden="true">
+                  <span>|</span><span>||</span><span>|</span><span>|||</span><span>|</span>
+                  <span>||</span><span>|</span><span>|||</span><span>||</span><span>|</span>
+                </div>
+              </div>
+
+              <div class="ticket-stub-right">
+                <span class="stub-star">★</span>
+                <span class="stub-seat">SEAT</span>
+                <strong>VIP 01</strong>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn-gold" id="openTicketBtn">
+                Abrir boleto y entrar a la sala
+              </button>
+              <button type="button" class="btn-outline" id="backToScene1Btn">
+                ← Volver
+              </button>
+            </div>
+          </section>
+        `;
+
+        const openTicketBtn = document.getElementById('openTicketBtn');
+        const ticketCard = document.getElementById('vipTicketCard');
+        openTicketBtn.addEventListener('click', () => {
+          openTicketBtn.disabled = true;
+          openTicketBtn.textContent = 'Abriendo cortinas...';
+          ticketCard.classList.add('opening');
+          startProjectorSound();
+          setTimeout(() => {
+            goToScene(3);
+          }, 900);
+        });
+
+        document.getElementById('backToScene1Btn').addEventListener('click', () => goToScene(1));
+        return;
+      }
+
+      /* ---------------- ESCENA 3: THE GRAND THEATRE ---------------- */
+      if (state.scene === 3) {
+        let dustHTML = '';
+        for (let i = 0; i < 18; i++) {
+          const left = 8 + ((i * 19) % 84);
+          const top = 12 + ((i * 23) % 72);
+          const delay = ((i % 6) * 0.6).toFixed(1);
+          const dur = 4 + (i % 4);
+          dustHTML += `<span class="dust-mote" style="left:${left}%; top:${top}%; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+        }
+
+        stage.innerHTML = `
+          <section class="scene-card scene-fade theatre-scene">
+            <p class="eyebrow">ESCENA 03 • THE GRAND THEATRE</p>
+            <h2 class="section-title">La Sala Principal</h2>
+
+            <div class="theatre-screen-wrapper">
+              <div class="curtain curtain-left" id="curtainLeft"></div>
+              <div class="curtain curtain-right" id="curtainRight"></div>
+              <div class="valance" aria-hidden="true"></div>
+
+              <div class="projector-beam" aria-hidden="true"></div>
+              <div class="dust-layer" aria-hidden="true">${dustHTML}</div>
+
+              <div class="theatre-screen-content">
+                <span class="screen-badge">★ FUNCIÓN PRIVADA ★</span>
+                <h3 class="screen-headline">BIENVENIDA, OJITOS</h3>
+                <p class="screen-copy">
+                  Las luces están bajando, las cortinas se abren y el proyector ya está en
+                  marcha. Todo está listo para que recorras tu cartelera especial.
+                </p>
+                <div class="theatre-inline-audio">
+                  <button type="button" class="btn-outline small" id="theatreInlineAudioBtn">
+                    ${state.audioEnabled ? '❚❚ Pausar sonido de proyector' : '▶ Activar sonido de proyector'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn-gold" id="goToCarteleraBtn">
+                Ver la cartelera →
+              </button>
+              <button type="button" class="btn-outline" id="replayCurtainsBtn">
+                Repetir cortinas
+              </button>
+            </div>
+          </section>
+        `;
+
+        const cLeft = document.getElementById('curtainLeft');
+        const cRight = document.getElementById('curtainRight');
+
+        setTimeout(() => {
+          if (cLeft && cRight) {
+            cLeft.classList.add('open');
+            cRight.classList.add('open');
+          }
+        }, 320);
+
+        document.getElementById('theatreInlineAudioBtn').addEventListener('click', togglePlayAudio);
+        document.getElementById('goToCarteleraBtn').addEventListener('click', () => goToScene(4));
+        document.getElementById('replayCurtainsBtn').addEventListener('click', () => {
+          cLeft.classList.remove('open');
+          cRight.classList.remove('open');
+          setTimeout(() => {
+            cLeft.classList.add('open');
+            cRight.classList.add('open');
+          }, 260);
+        });
+        return;
+      }
+
+      /* ---------------- ESCENA 4: NOW SHOWING — THE PEQUE COLLECTION ---------------- */
+      if (state.scene === 4) {
+        if (!state.selectedMovie) {
+          const cardsHTML = MOVIES.map(
+            (movie) => `
+              <article class="movie-card">
+                <div class="poster-frame">
+                  ${renderMoviePosterSVG(movie.posterType)}
+                  <span class="movie-badge">PELÍCULA ${movie.number}</span>
+                </div>
+                <div class="movie-info">
+                  <span class="movie-meta">${movie.genre} • ${movie.duration}</span>
+                  <h3 class="movie-title">${movie.title}</h3>
+                  <p class="movie-tagline">${movie.tagline}</p>
+                  <button type="button" class="btn-gold small full open-movie-btn" data-movie-id="${movie.id}">
+                    Descubrir historia
+                  </button>
+                </div>
+              </article>
+            `
+          ).join('');
+
+          stage.innerHTML = `
+            <section class="scene-card scene-fade">
+              <p class="eyebrow">ESCENA 04 • NOW SHOWING</p>
+              <h2 class="section-title">The Peque Collection</h2>
+              <p class="section-lead">
+                Cuatro historias clásicas protagonizadas por Lotito. Elige un póster para
+                descubrir su historia y su dedicatoria.
+              </p>
+
+              <div class="movies-grid">${cardsHTML}</div>
+
+              <div class="actions-row">
+                <button type="button" class="btn-gold" id="goToAwardsBtn">
+                  Ir a The Golden Awards →
+                </button>
+              </div>
+            </section>
+          `;
+
+          stage.querySelectorAll('.open-movie-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const found = MOVIES.find((m) => m.id === btn.getAttribute('data-movie-id'));
+              if (found) {
+                state.selectedMovie = found;
+                renderScene();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            });
+          });
+
+          document.getElementById('goToAwardsBtn').addEventListener('click', () => goToScene(5));
+        } else {
+          const m = state.selectedMovie;
+          stage.innerHTML = `
+            <section class="scene-card scene-fade">
+              <div class="movie-detail-view">
+                <button type="button" class="btn-outline small back-btn" id="backToMoviesBtn">
+                  ← Regresar a la cartelera
+                </button>
+
+                <div class="detail-layout">
+                  <div class="detail-poster">
+                    ${renderMoviePosterSVG(m.posterType)}
+                  </div>
+
+                  <div class="detail-content">
+                    <span class="movie-meta">
+                      PELÍCULA ${m.number} • ${m.genre} • ${m.duration} • ${m.year}
+                    </span>
+                    <h2 class="detail-title">${m.title}</h2>
+                    ${renderDecoDivider()}
+                    <h3 class="detail-subtitle">Sinopsis</h3>
+                    <p class="detail-text">${m.synopsis}</p>
+
+                    <div class="dedication-box">
+                      <span class="dedication-label">★ Dedicatoria</span>
+                      <p>${m.dedication}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          `;
+
+          document.getElementById('backToMoviesBtn').addEventListener('click', () => {
+            state.selectedMovie = null;
+            renderScene();
+          });
+        }
+        return;
+      }
+
+      /* ---------------- ESCENA 5: THE GOLDEN AWARDS ---------------- */
+      if (state.scene === 5) {
+        const awardsHTML = AWARDS.map(
+          (award) => `
+            <article class="award-certificate">
+              <div class="cert-corner tl"></div>
+              <div class="cert-corner tr"></div>
+              <div class="cert-corner bl"></div>
+              <div class="cert-corner br"></div>
+              ${renderAwardIconSVG(award.icon)}
+              <span class="award-sub">${award.subtitle}</span>
+              <h3 class="award-title">${award.category}</h3>
+              <p class="award-reason">${award.reason}</p>
+              <span class="award-winner">GANADORA: LOTITO</span>
+            </article>
+          `
+        ).join('');
+
+        stage.innerHTML = `
+          <section class="scene-card scene-fade">
+            <p class="eyebrow">ESCENA 05 • THE GOLDEN AWARDS</p>
+            <h2 class="section-title">Ceremonia de Premios</h2>
+            <p class="section-lead">
+              Y todos los premios de la noche, sin ningún empate posible, van directamente para…
+              <strong> Lotito</strong>.
+            </p>
+
+            <div class="awards-grid">${awardsHTML}</div>
+
+            <div class="actions-row">
+              <button type="button" class="btn-gold" id="goToCreditsBtn">
+                Ver créditos finales →
+              </button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('goToCreditsBtn').addEventListener('click', () => goToScene(6));
+        return;
+      }
+
+      /* ---------------- ESCENA 6: THE FINAL CREDITS ---------------- */
+      if (state.scene === 6) {
+        const creditsRowsHTML = CREDITS_LIST.map(
+          (item) => `
+            <div class="credit-row">
+              <span class="credit-role">${item.role}</span>
+              <span class="credit-name">${item.name}</span>
+            </div>
+          `
+        ).join('');
+
+        stage.innerHTML = `
+          <section class="scene-card scene-fade credits-scene">
+            <p class="eyebrow">ESCENA 06 • THE FINAL CREDITS</p>
+            <h2 class="section-title">Créditos Finales</h2>
+
+            <div class="credits-viewport" aria-label="Créditos finales en desplazamiento">
+              <div class="credits-roll" id="creditsRoll">
+                <p class="credits-brand">THE LOTITO PICTURE HOUSE</p>
+                <p class="credits-presents">presenta</p>
+                <h3 class="credits-main">PEQUE CINEMA</h3>
+
+                <div class="credits-table">${creditsRowsHTML}</div>
+
+                ${renderDecoDivider()}
+
+                <p class="final-dedication">
+                  Y bueno, peque, hasta aquí llegó la función. Quería hacerte algo diferente,
+                  algo que no fuera solamente otra página, sino un rinconcito donde pudiera
+                  reunir varias de las cositas que tanto me gustan de ti. Me gusta descubrirte,
+                  escuchar tus ocurrencias, conocer tus gustos y encontrar esos pequeños detalles
+                  que te hacen ser tú. Gracias por inspirar tantas ideas bonitas. Espero que
+                  hayas disfrutado tu función, reina de los ojitos más lindos. 
+                </p>
+
+                <p class="final-sign">
+                  THANK YOU FOR BEING THE STAR OF THIS LITTLE CINEMA. ♡
+                </p>
+                <p class="final-motto">
+                  PEQUE CINEMA: porque algunas personas merecen tener su propia película.
+                </p>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn-outline" id="toggleCreditsBtn">
+                ❚❚ Pausar créditos
+              </button>
+              <button type="button" class="btn-gold" id="restartCinemaBtn">
+                ↺ Volver al inicio
+              </button>
+            </div>
+          </section>
+        `;
+
+        const creditsRoll = document.getElementById('creditsRoll');
+        const toggleCreditsBtn = document.getElementById('toggleCreditsBtn');
+
+        toggleCreditsBtn.addEventListener('click', () => {
+          state.creditsPaused = !state.creditsPaused;
+          creditsRoll.classList.toggle('paused', state.creditsPaused);
+          toggleCreditsBtn.textContent = state.creditsPaused
+            ? '▶ Reanudar créditos'
+            : '❚❚ Pausar créditos';
+        });
+
+        document.getElementById('restartCinemaBtn').addEventListener('click', () => goToScene(1));
+      }
+    }
+
+    /* ==========================================================================
+       INICIALIZACIÓN AL CARGAR LA PÁGINA
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('brandHomeBtn').addEventListener('click', () => goToScene(1));
+      document.getElementById('toggleAudioBtn').addEventListener('click', togglePlayAudio);
+      document.getElementById('muteAudioBtn').addEventListener('click', toggleMuteAudio);
+
+      renderTopNav();
+      renderScene();
+      updateAudioUI();
+    });
+  </script>
+</body>
+</html>
